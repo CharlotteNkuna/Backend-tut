@@ -1,17 +1,17 @@
-const expresss = require('express') //we use express for routing and mapping
-const router = expresss.Router() //mapping routes to methods
-const {
-    getAllRecipes,
-    getOneRecipes,
-    createRecipe
-} = require ('../Controllers/recipeControllers')
+// routes/recipeRoutes.js
+const express = require('express');
+const router = express.Router();
+const controller = require('../Controllers/recipeControllers');
 
-router.get('/', (req,res) =>{ // we have used routes on server.js to find this
-    res.send("Recipe API is online")
-})
 
-router.get('/recipes',getAllRecipes);
-router.get('/recipe/:id', getOneRecipes);
-router.post('/new', createRecipe);
+router.get('/recipes', controller.getRecipes);
+router.get('/recipe/:id', controller.getRecipe);
+router.post('/newRecipe', controller.createRecipe);
+//router.put('/recipe/:id', controller.updateRecipe);
+router.patch('/recipe/:id', controller.patchRecipe);
+router.delete('/recipe/:id', controller.deleteRecipe);
 
-module.exports = router
+
+module.exports = router;
+
+

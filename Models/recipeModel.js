@@ -1,24 +1,74 @@
-//simple in-memory(db inside code) 'database'
-const db ={
-    nextID: 3, //for posting new recipe
-    //we use this as incrementor for new recipes
-    recipes: [
-        {
-            id: 1, //id is param/parameter
-            title: 'Spaghetti Bolongese',
-            ingredients: ['Spaghetti', 'Mince meat', 'Tomato', 'Onion', 'Garlic'],
-            instructions: ['Boil pasta. Cook, cook beef with onion and garlic and sauce.'],
-        },
-        {
-            id: 2,
-            title: 'Grilled Cheese sandwich',
-            ingredients: ['Bread', 'Cheese','Butter'],
-            instructions: ['Butter bread, add cheese, grill till golden.']
-        },
+const pool = require("../Models/db");
 
-        
-    ]
+async function  getAllRecipes(){
+    const result = await pool.query('SELECT * FROM recipes ORDER BY id')
+    return result.rows
 }
 
-module.exports = db; //export module to be used by other classes
-//that is how we export stuff using function name
+async function getRecipeById(id){
+    const result = await pool.query(
+        'SELECT * FROM recipes WHERE id = $1',
+        [id]
+    );
+    return result.rows[0] || null;
+}
+
+
+async function createRecipe(data) {
+    const result = await pool.query(
+      `INSERT INTO recipes (title, ingredients, instructions)
+       VALUES ($1, $2, $3) RETURNING *`,
+      [data.title, data.ingredients, data.instructions]
+    );
+    return result.rows[0];
+   }
+   
+   
+   async function updateRecipe(id, data) {
+    const result = await pool.query(
+      `UPDATE recipes
+       SET title = $1, ingredients = $2, instructions = $3
+       WHERE id = $4 RETURNING *`,
+      [data.title, data.ingredients, data.instructions, id]
+    );
+    return result.rows[0] || null;
+   }
+   
+   
+   async function patchRecipe(id, data) {
+    const existing = await getRecipeById(id);
+    if (!existing) return null;
+   
+    const updated = {
+      title: data.title ?? existing.title,
+      ingredients: data.ingredients ?? existing.ingredients,
+      instructions: data.instructions ?? existing.instructions
+    };
+   
+    return updateRecipe(id, updated);
+   }
+   
+
+   async function deleteRecipe(id) {
+    const result = await pool.query(
+      `DELETE FROM recipes WHERE id = $1 RETURNING *`,
+      [id]
+    );
+    return result.rows[0] || null;
+   }
+   
+   module.exports = {
+    getAllRecipes,
+    getRecipeById,
+    createRecipe,
+    updateRecipe,
+    patchRecipe,
+    deleteRecipe
+   };
+   
+   
+         
+
+
+
+
